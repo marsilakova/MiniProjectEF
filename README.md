@@ -48,6 +48,19 @@ erDiagram
         string Name
         string Description
     }
+    Likes {
+        int Id PK
+        datetime CreatedAt
+        int UserId FK
+        int PostId FK
+    }
+
+    Subscriptions {
+        int Id PK
+        datetime SubscribedAt
+        int FollowerId FK
+        int FollowedUserId FK
+    }
 ```
 
 

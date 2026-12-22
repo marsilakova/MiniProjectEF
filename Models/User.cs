@@ -23,5 +23,9 @@ namespace MiniProjectEF.Models
 
         // N:M-relation med grupper
         public List<Group> Groups { get; set; } = new();
+        public List<Like> Likes { get; set; } = new();
+        public List<Subscription> Following { get; set; } = new();
+        public List<Subscription> Followers { get; set; } = new();
+
     }
 }

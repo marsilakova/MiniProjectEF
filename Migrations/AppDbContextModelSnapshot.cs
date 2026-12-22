@@ -74,6 +74,41 @@ namespace MiniProjectEF.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MiniProjectEF.Models.Like", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Likes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            PostId = 1,
+                            UserId = 2
+                        });
+                });
+
             modelBuilder.Entity("MiniProjectEF.Models.Post", b =>
                 {
                     b.Property<int>("Id")
@@ -119,6 +154,41 @@ namespace MiniProjectEF.Migrations
                             CreatedAt = new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Title = "Lär mig SQL",
                             UserId = 2
+                        });
+                });
+
+            modelBuilder.Entity("MiniProjectEF.Models.Subscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("FollowedUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FollowerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SubscribedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FollowedUserId");
+
+                    b.HasIndex("FollowerId");
+
+                    b.ToTable("Subscriptions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FollowedUserId = 1,
+                            FollowerId = 2,
+                            SubscribedAt = new DateTime(2026, 12, 22, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -170,7 +240,8 @@ namespace MiniProjectEF.Migrations
                     b.Property<string>("Bio")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("OmMig");
 
                     b.Property<string>("City")
                         .IsRequired()
@@ -219,6 +290,25 @@ namespace MiniProjectEF.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("MiniProjectEF.Models.Like", b =>
+                {
+                    b.HasOne("MiniProjectEF.Models.Post", "Post")
+                        .WithMany("Likes")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MiniProjectEF.Models.User", "User")
+                        .WithMany("Likes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MiniProjectEF.Models.Post", b =>
                 {
                     b.HasOne("MiniProjectEF.Models.User", "User")
@@ -228,6 +318,25 @@ namespace MiniProjectEF.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MiniProjectEF.Models.Subscription", b =>
+                {
+                    b.HasOne("MiniProjectEF.Models.User", "FollowedUser")
+                        .WithMany("Followers")
+                        .HasForeignKey("FollowedUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MiniProjectEF.Models.User", "Follower")
+                        .WithMany("Following")
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("FollowedUser");
+
+                    b.Navigation("Follower");
                 });
 
             modelBuilder.Entity("MiniProjectEF.Models.UserProfile", b =>
@@ -241,8 +350,19 @@ namespace MiniProjectEF.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MiniProjectEF.Models.Post", b =>
+                {
+                    b.Navigation("Likes");
+                });
+
             modelBuilder.Entity("MiniProjectEF.Models.User", b =>
                 {
+                    b.Navigation("Followers");
+
+                    b.Navigation("Following");
+
+                    b.Navigation("Likes");
+
                     b.Navigation("Posts");
 
                     b.Navigation("Profile");

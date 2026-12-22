@@ -19,5 +19,7 @@ namespace MiniProjectEF.Models
         // Främmande nyckel (Foreign Key) för 1:N-relation
         public int UserId { get; set; }
         public User User { get; set; } = null!;
+        public List<Like> Likes { get; set; } = new();
+
     }
 }

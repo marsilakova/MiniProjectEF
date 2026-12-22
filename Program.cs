@@ -5,18 +5,20 @@ using MiniProjectEF.Models;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 using var context = new AppDbContext();
 
-// Huvudmeny i konsolen med färger och tydlig struktur
+// Huvudmeny i konsolen med färger, Full CRUD, Likes & Subscriptions
 while (true)
 {
     Console.Clear();
     PrintHeader("SOCIAL NETWORK — ENTITY FRAMEWORK CORE");
 
-    PrintMenuOption("1", "Visa alla användare, profiler, inlägg och grupper", "(Read)");
+    PrintMenuOption("1", "Visa alla användare, profiler, inlägg, grupper, likes & följare", "(Read)");
     PrintMenuOption("2", "Skapa ny användare med profil", "(Create 1:1)");
     PrintMenuOption("3", "Skapa nytt inlägg för en användare", "(Create 1:N)");
     PrintMenuOption("4", "Lägg till användare i en grupp", "(Create N:M)");
-    PrintMenuOption("5", "Uppdatera användarens stad i profilen", "(Update)");
-    PrintMenuOption("6", "Ta bort en användare", "(Delete)");
+    PrintMenuOption("5", "Gilla ett inlägg (Like)", "(Create N:M)");
+    PrintMenuOption("6", "Prenumerera på en användare (Follow)", "(Create N:M)");
+    PrintMenuOption("7", "Uppdatera användarens stad i profilen", "(Update)");
+    PrintMenuOption("8", "Ta bort en användare", "(Delete)");
     Console.WriteLine();
     PrintMenuOption("0", "Avsluta programmet", "");
 
@@ -41,9 +43,15 @@ while (true)
             AddUserToGroup(context);
             break;
         case "5":
-            UpdateUserCity(context);
+            LikePost(context);
             break;
         case "6":
+            FollowUser(context);
+            break;
+        case "7":
+            UpdateUserCity(context);
+            break;
+        case "8":
             DeleteUser(context);
             break;
         case "0":
@@ -56,7 +64,7 @@ while (true)
     }
 }
 
-// READ: Hämtar användare inklusive 1:1 (Profile), 1:N (Posts) och N:M (Groups)
+// READ: Hämtar användare med alla relationer (1:1, 1:N, N:M, Likes, Subscriptions)
 static void ShowAllData(AppDbContext context)
 {
     Console.Clear();
@@ -65,7 +73,13 @@ static void ShowAllData(AppDbContext context)
     var users = context.Users
         .Include(u => u.Profile)
         .Include(u => u.Posts)
+            .ThenInclude(p => p.Likes)
+                .ThenInclude(l => l.User)
         .Include(u => u.Groups)
+        .Include(u => u.Followers)
+            .ThenInclude(s => s.Follower)
+        .Include(u => u.Following)
+            .ThenInclude(s => s.FollowedUser)
         .ToList();
 
     if (!users.Any())
@@ -78,7 +92,7 @@ static void ShowAllData(AppDbContext context)
     foreach (var user in users)
     {
         Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine($"┌──────────────────────────────────────────────────────────────");
+        Console.WriteLine("┌──────────────────────────────────────────────────────────────");
         Console.Write($"│ ID: {user.Id} | ");
         Console.ForegroundColor = ConsoleColor.White;
         Console.Write($"{user.Username} ");
@@ -93,7 +107,7 @@ static void ShowAllData(AppDbContext context)
         Console.ResetColor();
         Console.WriteLine($"Stad: {user.Profile?.City ?? "Ingen"} | Om mig: {user.Profile?.Bio ?? "Ingen"}");
 
-        // 1:N Inlägg
+        // 1:N Inlägg + Likes
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.Write("│ ");
         Console.ForegroundColor = ConsoleColor.Green;
@@ -103,7 +117,12 @@ static void ShowAllData(AppDbContext context)
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.Write("│    ");
             Console.ForegroundColor = ConsoleColor.Gray;
-            Console.WriteLine($"• [{post.Id}] {post.Title}: {post.Content}");
+
+            var likedBy = post.Likes.Any()
+                ? $" (♥ {post.Likes.Count}: {string.Join(", ", post.Likes.Select(l => l.User.Username))})"
+                : " (♥ 0)";
+
+            Console.WriteLine($"• [{post.Id}] {post.Title}: {post.Content}{likedBy}");
         }
 
         // N:M Grupper
@@ -115,8 +134,19 @@ static void ShowAllData(AppDbContext context)
         var groupNames = user.Groups.Any() ? string.Join(", ", user.Groups.Select(g => g.Name)) : "Inga grupper";
         Console.WriteLine(groupNames);
 
+        // N:M Prenumerationer (Följare / Följer)
         Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine($"└──────────────────────────────────────────────────────────────\n");
+        Console.Write("│ ");
+        Console.ForegroundColor = ConsoleColor.Blue;
+        Console.Write("Prenumerationer: ");
+        Console.ResetColor();
+        var followingNames = user.Following.Any()
+            ? string.Join(", ", user.Following.Select(f => f.FollowedUser.Username))
+            : "Ingen";
+        Console.WriteLine($"Följare: {user.Followers.Count} | Följer: {followingNames}");
+
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine("└──────────────────────────────────────────────────────────────\n");
         Console.ResetColor();
     }
 
@@ -135,7 +165,7 @@ static void CreateUserWithProfile(AppDbContext context)
     string email = Console.ReadLine() ?? "";
     Console.Write("Stad: ");
     string city = Console.ReadLine() ?? "";
-    Console.Write("Om mig:");
+    Console.Write("Om mig: ");
     string bio = Console.ReadLine() ?? "";
 
     var newUser = new User
@@ -240,7 +270,94 @@ static void AddUserToGroup(AppDbContext context)
     Pause();
 }
 
-// UPDATE: Uppdaterar staden i användarens profil
+// CREATE (Like): Låter en användare gilla ett inlägg
+static void LikePost(AppDbContext context)
+{
+    Console.Clear();
+    PrintHeader("GILLA ETT INLÄGG (LIKE)");
+
+    ShowShortUserList(context);
+    Console.Write("\nAnge ID för användaren som gillar: ");
+    if (!int.TryParse(Console.ReadLine(), out int userId))
+    {
+        PrintError("Ogiltigt ID.");
+        Pause();
+        return;
+    }
+
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.WriteLine("\nTillgängliga inlägg:");
+    Console.ResetColor();
+    foreach (var p in context.Posts.Include(p => p.User))
+    {
+        Console.WriteLine($"  [{p.Id}] \"{p.Title}\" av {p.User.Username}");
+    }
+
+    Console.Write("\nAnge inläggets ID: ");
+    if (!int.TryParse(Console.ReadLine(), out int postId))
+    {
+        PrintError("Ogiltigt ID.");
+        Pause();
+        return;
+    }
+
+    bool alreadyLiked = context.Likes.Any(l => l.UserId == userId && l.PostId == postId);
+    if (alreadyLiked)
+    {
+        PrintError("\nAnvändaren har redan gillat detta inlägg.");
+        Pause();
+        return;
+    }
+
+    context.Likes.Add(new Like { UserId = userId, PostId = postId });
+    context.SaveChanges();
+    PrintSuccess("\n♥ Gillamarkering sparad!");
+    Pause();
+}
+
+// CREATE (Subscription): Låter en användare följa en annan användare
+static void FollowUser(AppDbContext context)
+{
+    Console.Clear();
+    PrintHeader("PRENUMERERA PÅ ANVÄNDARE (FOLLOW)");
+
+    ShowShortUserList(context);
+    Console.Write("\nAnge ditt användar-ID (följare): ");
+    if (!int.TryParse(Console.ReadLine(), out int followerId))
+    {
+        PrintError("Ogiltigt ID.");
+        Pause();
+        return;
+    }
+
+    Console.Write("Ange ID på användaren du vill följa: ");
+    if (!int.TryParse(Console.ReadLine(), out int followedId) || followerId == followedId)
+    {
+        PrintError("Ogiltigt ID (du kan inte följa dig själv).");
+        Pause();
+        return;
+    }
+
+    bool alreadyFollowing = context.Subscriptions
+        .Any(s => s.FollowerId == followerId && s.FollowedUserId == followedId);
+
+    if (alreadyFollowing)
+    {
+        PrintError("\nPrenumerationen finns redan.");
+        Pause();
+        return;
+    }
+
+    context.Subscriptions.Add(new Subscription
+    {
+        FollowerId = followerId,
+        FollowedUserId = followedId
+    });
+    context.SaveChanges();
+    PrintSuccess("\n✔ Prenumeration skapad!");
+    Pause();
+}
+
 static void UpdateUserCity(AppDbContext context)
 {
     Console.Clear();
@@ -270,7 +387,6 @@ static void UpdateUserCity(AppDbContext context)
     Pause();
 }
 
-// DELETE: Tar bort en användare (och kaskadraderar profil/inlägg)
 static void DeleteUser(AppDbContext context)
 {
     Console.Clear();
@@ -293,13 +409,16 @@ static void DeleteUser(AppDbContext context)
         return;
     }
 
+    var userLikes = context.Likes.Where(l => l.UserId == userId);
+    var userSubs = context.Subscriptions.Where(s => s.FollowerId == userId || s.FollowedUserId == userId);
+    context.Likes.RemoveRange(userLikes);
+    context.Subscriptions.RemoveRange(userSubs);
+
     context.Users.Remove(user);
     context.SaveChanges();
     PrintSuccess($"\n✔ Användaren {user.Username} har tagits bort.");
     Pause();
 }
-
-// --- HJÄLPMETODER FÖR DESIGN OCH FÄRGER ---
 
 static void PrintHeader(string title)
 {
