@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../SocialNetworkAPI/SocialNetworkAPI.csproj" Id="76aea0e1-59dc-4d26-905b-3ba31283f51e" />
   <Project Path="MiniProjectEF.csproj" />
 </Solution>

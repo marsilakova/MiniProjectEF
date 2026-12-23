@@ -1,6 +1,7 @@
 # MiniProjectEF
 # Social Network — Mini Project (Entity Framework Core)
-
+🚀 Live Demo (Web UI): https://marsilakova-api.runasp.net
+📘 API Documentation (Swagger UI): https://marsilakova-api.runasp.net/swagger
 Ett konsolbaserat C#-program byggt med **.NET**, **Entity Framework Core** och **SQL Server** för att demonstrera databashantering (Code First), relationer och fullständiga CRUD-operationer.
 
 ## 📋 Funktioner (Full CRUD)
@@ -92,3 +93,14 @@ Databasen (`Lexicon1`) är skapad med **Code First**, **DataAnnotations**, **Flu
    Update-Database
    ```
 4. Starta applikationen med **`F5`** i Visual Studio.
+🌐 Webb-API, Frontend & Molndrift (ASP.NET Core)
+
+Utöver konsolapplikationen har projektet utökats med en webbversion (SocialNetworkAPI) publicerad i molnet:
+• REST API & Swagger UI: Implementerat Minimal API-endpoints (GET, POST, PUT, DELETE) för användare, profiler, inlägg, likes och prenumerationer, dokumenterade och testbara via Swagger UI (/swagger).
+• Responsivt Webbgränssnitt (wwwroot/index.html): Byggt en interaktiv webbsida i HTML5, CSS3 och Vanilla JavaScript kopplad till API:et via fetch(), där man kan växla aktiv användare, skapa konton (1:1), publicera inlägg (1:N), gilla inlägg och följa andra användare i realtid.
+• Molndatabas & Publicering (CI/CD): Migrerat databasen till en molnbaserad MS SQL Server på MonsterASP.NET, konfigurerat automatisk databasmigrering vid uppstart (db.Database.Migrate()), aktiverat HTTPS (Let's Encrypt SSL) och publicerat applikationen via Visual Studio Web Deploy.
+
+📁 Projektstruktur
+
+• MiniProjectEF/ — Konsolapplikation med interaktiv meny, Entity Framework Core-modeller (User, UserProfile, Post, Group, Like, Subscription), AppDbContext och Migrations.
+• SocialNetworkAPI/ — ASP.NET Core Web API med Swagger, statisk frontend i wwwroot/index.html och molnkonfiguration.
