@@ -17,52 +17,6 @@ Applikationen innehåller en interaktiv konsolmeny med följande funktioner:
 ## 🗄️ Databasstruktur & Relationer
 ### ER-Diagram (Tabellstruktur)
 ![ER-Diagram](diagram.svg)
-```mermaid
-erDiagram
-    Users ||--|| UserProfiles : "1:1 (har profil)"
-    Users ||--o{ Posts : "1:N (skapar inlägg)"
-    Users }o--o{ Groups : "N:M (via UserGroups)"
-
-    Users {
-        int Id PK
-        string Username
-        string Email
-    }
-
-    UserProfiles {
-        int Id PK
-        string Bio
-        string City
-        int UserId FK
-    }
-
-    Posts {
-        int Id PK
-        string Title
-        string Content
-        datetime CreatedAt
-        int UserId FK
-    }
-
-    Groups {
-        int Id PK
-        string Name
-        string Description
-    }
-    Likes {
-        int Id PK
-        datetime CreatedAt
-        int UserId FK
-        int PostId FK
-    }
-
-    Subscriptions {
-        int Id PK
-        datetime SubscribedAt
-        int FollowerId FK
-        int FollowedUserId FK
-    }
-```
 
 
 Databasen (`Lexicon1`) är skapad med **Code First**, **DataAnnotations**, **Fluent API** samt **Data Seeding** (förifyllda testdata) och består av följande tabeller:
@@ -79,7 +33,7 @@ Databasen (`Lexicon1`) är skapad med **Code First**, **DataAnnotations**, **Flu
 - **C# / .NET** (Console Application)
 - **Entity Framework Core** (`Microsoft.EntityFrameworkCore`)
 - **SQL Server Provider** (`Microsoft.EntityFrameworkCore.SqlServer`)
-- **EF Core Tools & Design** (`Add-Migration`, `Update-Database`)
+-  **EF Core Tools:** `Microsoft.EntityFrameworkCore.Tools` (`Add-Migration`, `Update-Database`)
 
 ## 🚀 Kom igång (Installation)
 
