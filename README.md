@@ -16,7 +16,7 @@ Applikationen innehåller en interaktiv konsolmeny med följande funktioner:
 
 ## 🗄️ Databasstruktur & Relationer
 ### ER-Diagram (Tabellstruktur)
-![ER-Diagram](diagram.png)
+![ER-Diagram](diagram.svg)
 ```mermaid
 erDiagram
     Users ||--|| UserProfiles : "1:1 (har profil)"
