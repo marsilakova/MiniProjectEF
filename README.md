@@ -27,7 +27,7 @@ Databasen (`Lexicon1`) är skapad med **Code First**, **DataAnnotations**, **Flu
    - En användare kan skapa flera inlägg (`Title`, `Content`, `CreatedAt`).
 3. **Users & Groups (`N:M` — Many-to-Many)**
    - Flera användare kan vara medlemmar i flera grupper via kopplingstabellen `UserGroups`.
-4. ** **Users, Posts & Likes (1:N — One-to-Many):**
+4.  **Users, Posts & Likes (1:N — One-to-Many):**
    - Användare kan gilla inlägg (varje användare kan bara gilla samma inlägg en gång).
 5. **Users & Subscriptions (1:N — Self-Referencing):**
    - Användare kan följa och avfölja andra användare (`FollowerId` ↔ `FollowedUserId`).
